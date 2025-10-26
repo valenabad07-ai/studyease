@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StudyEase+ - Prototipo</title>
+  <style>
+    body {
+      font-family: "Poppins", sans-serif;
+      background: #f5f0e6; /* Fondo beige suave */
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+    }
+
+    .phone {
+      width: 350px;
+      height: 700px;
+      background: #fffefc;
+      border-radius: 35px;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      animation: fadeIn 0.8s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .header {
+      background: linear-gradient(135deg, #a3c4bc, #6b9080); /* Verde pastel */
+      color: white;
+      text-align: center;
+      padding: 20px;
+      font-weight: 700;
+      font-size: 22px;
+      letter-spacing: 0.5px;
+    }
+
+    .content {
+      flex: 1;
+      padding: 20px;
+      text-align: center;
+      overflow-y: auto;
+      transition: opacity 0.4s;
+    }
+
+    .hidden { display: none; }
+
+    h2 {
+      color: #3b3b3b;
+      font-size: 18px;
+      margin-bottom: 8px;
+    }
+
+    input[type="text"], select {
+      width: 85%;
+      padding: 10px;
+      border-radius: 12px;
+      border: 1px solid #ddd;
+      margin: 5px 0;
+      outline: none;
+      font-size: 14px;
+      background-color: #fafafa;
+      transition: all 0.2s ease;
+    }
+
+    input[type="text"]:focus, select:focus {
+      border-color: #a3c4bc;
+      background: #fff;
+    }
+
+    .small-btn {
+      background: linear-gradient(135deg, #a3c4bc, #6b9080);
+      color: white;
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: none;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+      transition: transform 0.2s ease;
+    }
+
+    .small-btn:hover {
+      transform: scale(1.05);
+    }
+
+    .task {
+      padding: 12px;
+      margin: 10px 0;
+      border-radius: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: white;
+      font-weight: 500;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+
+    .priority-alta { background: linear-gradient(135deg, #e57373, #c62828); }
+    .priority-media { background: linear-gradient(135deg, #ffd54f, #fbc02d); }
+    .priority-baja { background: linear-gradient(135deg, #81c784, #388e3c); }
+
+    .task.completed {
+      opacity: 0.7;
+      text-decoration: line-through;
+    }
+
+    .footer {
+      display: flex;
+      border-top: 1px solid #eee;
+      background: #fafafa;
+    }
+
+    button {
+      border: none;
+      background: none;
+      flex: 1;
+      padding: 12px;
+      font-weight: 600;
+      font-size: 14px;
+      cursor: pointer;
+      color: #666;
+      transition: 0.3s;
+    }
+
+    button.active {
+      color: #6b9080;
+      border-top: 2px solid #6b9080;
+    }
+
+    .focus-timer {
+      font-size: 45px;
+      margin-top: 20px;
+      color: #6b9080;
+      font-weight: bold;
+    }
+
+    input[type="number"] {
+      width: 80px;
+      padding: 6px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      text-align: center;
+      margin-top: 10px;
+      background: #f8f8f8;
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 12px;
+      background: #e0e0e0;
+      border-radius: 10px;
+      margin-top: 15px;
+      overflow: hidden;
+    }
+
+    .progress {
+      height: 12px;
+      width: 0%;
+      background: linear-gradient(135deg, #a3c4bc, #6b9080);
+      transition: width 0.4s;
+    }
+  </style>
+</head>
+<body>
+  <div class="phone">
+    <div class="header">StudyEase+</div>
+
+    <!-- Inicio -->
+    <div class="content" id="home">
+      <h2>🌟 Frase del día</h2>
+      <p>“No tienes que ser el mejor, solo constante.”</p>
+      <h3>🎯 Tu meta de hoy</h3>
+      <p>Organiza tu tiempo y respira. Todo saldrá bien.</p>
+      <div class="progress-bar">
+        <div class="progress" id="progress"></div>
+      </div>
+      <p id="progressText">Progreso: 0%</p>
+    </div>
+
+    <!-- Tareas -->
+    <div class="content hidden" id="tasks">
+      <h2>📝 Tareas</h2>
+      <input type="text" id="newTask" placeholder="Escribe una tarea...">
+      <select id="priority">
+        <option value="alta">Alta 🔴</option>
+        <option value="media">Media 🟡</option>
+        <option value="baja">Baja 🟢</option>
+      </select>
+      <button class="small-btn" onclick="addTask()">Agregar</button>
+      <div id="taskList"></div>
+    </div>
+
+    <!-- Modo Focus -->
+    <div class="content hidden" id="focus">
+      <h2>⏱️ Modo Focus</h2>
+      <div class="focus-timer" id="timer">25:00</div>
+      <p>Configura tu tiempo (minutos):</p>
+      <input type="number" id="customTime" value="25" min="1" max="120">
+      <br><br>
+      <button class="small-btn" onclick="startTimer()">▶ Empezar</button>
+      <button class="small-btn" style="background:#e57373" onclick="resetTimer()">⏹ Reiniciar</button>
+    </div>
+
+    <div class="footer">
+      <button id="btnHome" class="active" onclick="show('home')">Inicio</button>
+      <button id="btnTasks" onclick="show('tasks')">Tareas</button>
+      <button id="btnFocus" onclick="show('focus')">Focus</button>
+    </div>
+  </div>
+
+  <script>
+    let tasks = [];
+
+    function show(section) {
+      document.querySelectorAll('.content').forEach(c => c.classList.add('hidden'));
+      document.getElementById(section).classList.remove('hidden');
+      document.querySelectorAll('.footer button').forEach(b => b.classList.remove('active'));
+      document.getElementById('btn' + section.charAt(0).toUpperCase() + section.slice(1)).classList.add('active');
+      updateProgress();
+    }
+
+    function addTask() {
+      const input = document.getElementById('newTask');
+      const priority = document.getElementById('priority').value;
+      const value = input.value.trim();
+      if (!value) return;
+      tasks.push({ text: value, done: false, priority });
+      input.value = "";
+      renderTasks();
+      updateProgress();
+    }
+
+    function toggleTask(index) {
+      tasks[index].done = !tasks[index].done;
+      renderTasks();
+      updateProgress();
+    }
+
+    function deleteTask(index) {
+      tasks.splice(index, 1);
+      renderTasks();
+      updateProgress();
+    }
+
+    function renderTasks() {
+      const list = document.getElementById('taskList');
+      list.innerHTML = "";
+      tasks.forEach((t, i) => {
+        const div = document.createElement("div");
+        div.className = `task priority-${t.priority}` + (t.done ? " completed" : "");
+        div.innerHTML = `
+          <span>${t.text}</span>
+          <div>
+            <input type="checkbox" ${t.done ? "checked" : ""} onclick="toggleTask(${i})">
+            <button class="small-btn" style="padding:5px 10px;font-size:12px" onclick="deleteTask(${i})">🗑</button>
+          </div>`;
+        list.appendChild(div);
+      });
+    }
+
+    function updateProgress() {
+      const done = tasks.filter(t => t.done).length;
+      const total = tasks.length || 1;
+      const percent = Math.round((done / total) * 100);
+      document.getElementById("progress").style.width = percent + "%";
+      document.getElementById("progressText").textContent = `Progreso: ${percent}%`;
+    }
+
+    let timerRunning = false;
+    let interval;
+    let time;
+
+    function startTimer() {
+      if (timerRunning) return;
+      const inputTime = parseInt(document.getElementById('customTime').value) || 25;
+      time = inputTime * 60;
+      timerRunning = true;
+
+      interval = setInterval(() => {
+        const min = Math.floor(time / 60);
+        const sec = time % 60;
+        document.getElementById('timer').textContent = `${min}:${sec.toString().padStart(2, '0')}`;
+        time--;
+        if (time < 0) {
+          clearInterval(interval);
+          document.getElementById('timer').textContent = "✔ ¡Listo!";
+          timerRunning = false;
+        }
+      }, 1000);
+    }
+
+    function resetTimer() {
+      clearInterval(interval);
+      timerRunning = false;
+      const inputTime = parseInt(document.getElementById('customTime').value) || 25;
+      document.getElementById('timer').textContent = `${inputTime}:00`;
+    }
+  </script>
+</body>
+</html>
